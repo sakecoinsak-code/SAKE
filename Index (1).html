@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAKE - Send Drinks to Friends Worldwide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #E44D26 0%, #D93D16 100%);
+            color: #FFF;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+
+        .header-cat {
+            width: 100%;
+            max-width: 400px;
+            height: auto;
+            margin: 0 auto 20px auto;
+            display: block;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        }
+
+        .header-content {
+            margin-top: 20px;
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+        }
+
+        .japanese-text {
+            font-size: 2em;
+            margin-bottom: 20px;
+            letter-spacing: 5px;
+        }
+
+        .tagline {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .quote {
+            font-size: 1.5em;
+            font-style: italic;
+            margin: 15px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            font-weight: bold;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .social-link {
+            background: rgba(255,255,255,0.2);
+            padding: 12px 24px;
+            border-radius: 25px;
+            text-decoration: none;
+            color: #FFF;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+
+        .social-link:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        .contract-address {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-family: monospace;
+            word-break: break-all;
+            font-size: 0.9em;
+        }
+
+        .main-content {
+            display: none;
+        }
+
+        .main-content.active {
+            display: block;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .nav-tab {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            color: #FFF;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .nav-tab:hover, .nav-tab.active {
+            background: rgba(255,255,255,0.4);
+            transform: scale(1.05);
+        }
+
+        .card {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.9);
+            color: #333;
+            font-size: 1em;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #FFF;
+        }
+
+        button {
+            background: rgba(0,0,0,0.4);
+            color: #FFF;
+            border: 2px solid #FFF;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.05);
+        }
+
+        .wallet-status {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .connected {
+            color: #4CAF50;
+        }
+
+        .disconnected {
+            color: #FF9800;
+        }
+
+        .friend-list, .group-list, .transaction-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .friend-item, .group-item, .transaction-item {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .send-drink-btn {
+            background: #4CAF50;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            color: #FFF;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .send-drink-btn:hover {
+            background: #45a049;
+        }
+
+        .amount-selector {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .amount-btn {
+            flex: 1;
+            min-width: 80px;
+            background: rgba(255,255,255,0.2);
+            border: 2px solid #FFF;
+            padding: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .amount-btn.selected {
+            background: rgba(255,255,255,0.4);
+            transform: scale(1.05);
+        }
+
+        .success-message {
+            background: #4CAF50;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            display: none;
+        }
+
+        .error-message {
+            background: #f44336;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+            .japanese-text {
+                font-size: 1.5em;
+            }
+            .header-cat {
+                max-width: 300px;
+            }
+            .quote {
+                font-size: 1.1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div id="catImageContainer" style="text-align: center; margin-bottom: 20px;">
+                <!-- Image will be loaded here -->
+            </div>
+            <div class="header-content">
+                <div class="japanese-text">ザ夜風</div>
+                <h1>🍶 SAKE</h1>
+                <p class="quote">Good for wealth not for health!</p>
+                <p class="tagline">Send drinks to friends worldwide • Zero fees • Decentralized</p>
+            
+            <div class="social-links">
+                <a href="https://x.com/sakecoinsak" target="_blank" class="social-link">🐦 Twitter/X</a>
+                <a href="https://t.me/+BBv7BGr1bPhiOTVk" target="_blank" class="social-link">✈️ Telegram</a>
+            </div>
+            
+            <div class="contract-address">
+                <strong>Contract Address:</strong><br>
+                D9MKfRET2wNV19C2PDHRkarJouqsDTJ1MmdcXf2Hpump
+            </div>
+
+            <div class="wallet-status" id="walletStatus">
+                <span class="disconnected">⚠️ Wallet not connected</span>
+            </div>
+        </header>
+
+        <!-- Login/Register Section -->
+        <div id="authSection" class="main-content active">
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="showAuth('login')">Login</button>
+                <button class="nav-tab" onclick="showAuth('register')">Register</button>
+            </div>
+
+            <div id="loginForm" class="card">
+                <h2>🎌 Welcome Back</h2>
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="loginUsername" placeholder="Enter your username">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter your password">
+                </div>
+                <button onclick="login()">Login</button>
+            </div>
+
+            <div id="registerForm" class="card" style="display:none;">
+                <h2>🎌 Join SAKE Community</h2>
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="regUsername" placeholder="Choose a username">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="regPassword" placeholder="Create a password">
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <input type="password" id="regPasswordConfirm" placeholder="Confirm your password">
+                </div>
+                <button onclick="register()">Create Account</button>
+            </div>
+        </div>
+
+        <!-- Main App Section -->
+        <div id="appSection" class="main-content">
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="showSection('dashboard')">Dashboard</button>
+                <button class="nav-tab" onclick="showSection('friends')">Friends</button>
+                <button class="nav-tab" onclick="showSection('groups')">Groups</button>
+                <button class="nav-tab" onclick="showSection('send')">Send Drink</button>
+                <button class="nav-tab" onclick="showSection('history')">History</button>
+                <button class="nav-tab" onclick="logout()">Logout</button>
+            </div>
+
+            <!-- Dashboard -->
+            <div id="dashboardSection" class="card">
+                <h2>🍶 Your Dashboard</h2>
+                <p>Welcome, <strong id="currentUsername"></strong>!</p>
+                <div class="wallet-status">
+                    <p>Balance: <strong id="userBalance">0 SAKE</strong></p>
+                    <button onclick="connectWallet()">Connect Solana Wallet</button>
+                </div>
+                <div style="margin-top: 20px;">
+                    <p>📊 Total drinks sent: <strong id="totalSent">0</strong></p>
+                    <p>🎁 Total drinks received: <strong id="totalReceived">0</strong></p>
+                    <p>👥 Friends: <strong id="friendCount">0</strong></p>
+                </div>
+            </div>
+
+            <!-- Friends Section -->
+            <div id="friendsSection" class="card" style="display:none;">
+                <h2>👥 Friends</h2>
+                <div class="form-group">
+                    <label>Add Friend</label>
+                    <input type="text" id="friendUsername" placeholder="Friend's username">
+                    <input type="text" id="friendWallet" placeholder="Friend's wallet address (optional)" style="margin-top:10px;">
+                    <button onclick="addFriend()">Add Friend</button>
+                </div>
+                <div id="successMsg" class="success-message"></div>
+                <div id="errorMsg" class="error-message"></div>
+                <h3 style="margin-top: 30px;">Your Friends</h3>
+                <div class="friend-list" id="friendList">
+                    <p style="opacity:0.7;">No friends added yet. Start adding friends to send them drinks!</p>
+                </div>
+            </div>
+
+            <!-- Groups Section -->
+            <div id="groupsSection" class="card" style="display:none;">
+                <h2>🎉 Groups</h2>
+                <div class="form-group">
+                    <label>Create Group</label>
+                    <input type="text" id="groupName" placeholder="Group name">
+                    <button onclick="createGroup()">Create Group</button>
+                </div>
+                <div id="groupSuccessMsg" class="success-message"></div>
+                <h3 style="margin-top: 30px;">Your Groups</h3>
+                <div class="group-list" id="groupList">
+                    <p style="opacity:0.7;">No groups created yet. Create a group to send drinks to multiple friends!</p>
+                </div>
+            </div>
+
+            <!-- Send Drink Section -->
+            <div id="sendSection" class="card" style="display:none;">
+                <h2>🍶 Send a Drink</h2>
+                <div class="form-group">
+                    <label>Recipient</label>
+                    <select id="recipient">
+                        <option value="">Select a friend...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Amount (SAKE)</label>
+                    <div class="amount-selector">
+                        <button class="amount-btn" onclick="selectAmount(1)">🍶 1 SAKE</button>
+                        <button class="amount-btn" onclick="selectAmount(5)">🍶 5 SAKE</button>
+                        <button class="amount-btn" onclick="selectAmount(10)">🍶 10 SAKE</button>
+                        <button class="amount-btn" onclick="selectAmount(20)">🍶 20 SAKE</button>
+                    </div>
+                    <input type="number" id="customAmount" placeholder="Or enter custom amount" min="0" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label>Message (optional)</label>
+                    <textarea id="drinkMessage" placeholder="Add a personal message..." rows="3"></textarea>
+                </div>
+                <div id="sendSuccessMsg" class="success-message"></div>
+                <div id="sendErrorMsg" class="error-message"></div>
+                <button onclick="sendDrink()">🍶 Send Drink</button>
+            </div>
+
+            <!-- History Section -->
+            <div id="historySection" class="card" style="display:none;">
+                <h2>📜 Transaction History</h2>
+                <div class="transaction-list" id="transactionList">
+                    <p style="opacity:0.7;">No transactions yet. Start sending drinks to your friends!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let users = JSON.parse(localStorage.getItem('sakeUsers') || '{}');
+        let selectedAmount = 0;
+        let walletConnected = false;
+
+        // Load cat image
+        window.addEventListener('DOMContentLoaded', function() {
+            const container = document.getElementById('catImageContainer');
+            const img = document.createElement('img');
+            img.src = 'https://i.imgur.com/eBCj7z2.jpg';
+            img.alt = 'SAKE Cat';
+            img.style.cssText = 'width: 100%; max-width: 400px; height: auto; border-radius: 15px; box-shadow: 0 8px 32px rgba(0,0,0,0.4); display: block; margin: 0 auto;';
+            img.onload = function() {
+                console.log('Image loaded successfully!');
+            };
+            img.onerror = function() {
+                console.error('Failed to load image');
+                // Try with .jpeg extension if .jpg fails
+                img.src = 'https://i.imgur.com/eBCj7z2.jpeg';
+            };
+            container.appendChild(img);
+        });
+
+        function showAuth(type) {
+            document.getElementById('loginForm').style.display = type === 'login' ? 'block' : 'none';
+            document.getElementById('registerForm').style.display = type === 'register' ? 'block' : 'none';
+            
+            const tabs = document.querySelectorAll('.nav-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function register() {
+            const username = document.getElementById('regUsername').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regPasswordConfirm').value;
+
+            if (!username || !password) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                alert('Passwords do not match');
+                return;
+            }
+
+            if (users[username]) {
+                alert('Username already exists');
+                return;
+            }
+
+            users[username] = {
+                password: password,
+                wallet: '',
+                friends: [],
+                groups: [],
+                transactions: [],
+                balance: 0,
+                totalSent: 0,
+                totalReceived: 0
+            };
+
+            localStorage.setItem('sakeUsers', JSON.stringify(users));
+            alert('Account created successfully! Please login.');
+            showAuth('login');
+        }
+
+        function login() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            if (!users[username] || users[username].password !== password) {
+                alert('Invalid username or password');
+                return;
+            }
+
+            currentUser = username;
+            document.getElementById('authSection').classList.remove('active');
+            document.getElementById('appSection').classList.add('active');
+            loadDashboard();
+        }
+
+        function logout() {
+            currentUser = null;
+            walletConnected = false;
+            document.getElementById('appSection').classList.remove('active');
+            document.getElementById('authSection').classList.add('active');
+            updateWalletStatus();
+        }
+
+        function loadDashboard() {
+            const user = users[currentUser];
+            document.getElementById('currentUsername').textContent = currentUser;
+            document.getElementById('userBalance').textContent = user.balance + ' SAKE';
+            document.getElementById('totalSent').textContent = user.totalSent;
+            document.getElementById('totalReceived').textContent = user.totalReceived;
+            document.getElementById('friendCount').textContent = user.friends.length;
+            loadFriends();
+            loadGroups();
+            loadTransactions();
+            updateRecipientList();
+        }
+
+        function showSection(section) {
+            const sections = ['dashboardSection', 'friendsSection', 'groupsSection', 'sendSection', 'historySection'];
+            sections.forEach(s => {
+                document.getElementById(s).style.display = s === section + 'Section' ? 'block' : 'none';
+            });
+
+            const tabs = document.querySelectorAll('#appSection .nav-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function connectWallet() {
+            const walletAddress = prompt('Enter your Solana wallet address:');
+            if (walletAddress && walletAddress.length > 32) {
+                users[currentUser].wallet = walletAddress;
+                localStorage.setItem('sakeUsers', JSON.stringify(users));
+                walletConnected = true;
+                users[currentUser].balance = Math.floor(Math.random() * 100) + 50;
+                updateWalletStatus();
+                loadDashboard();
+                alert('Wallet connected successfully!');
+            }
+        }
+
+        function updateWalletStatus() {
+            const status = document.getElementById('walletStatus');
+            if (walletConnected && currentUser) {
+                status.innerHTML = '<span class="connected">✅ Wallet Connected</span>';
+            } else {
+                status.innerHTML = '<span class="disconnected">⚠️ Wallet not connected</span>';
+            }
+        }
+
+        function addFriend() {
+            const friendUsername = document.getElementById('friendUsername').value.trim();
+            const friendWallet = document.getElementById('friendWallet').value.trim();
+
+            if (!friendUsername) {
+                showMessage('errorMsg', 'Please enter a username');
+                return;
+            }
+
+            if (!users[friendUsername]) {
+                showMessage('errorMsg', 'User not found');
+                return;
+            }
+
+            if (friendUsername === currentUser) {
+                showMessage('errorMsg', 'You cannot add yourself as a friend');
+                return;
+            }
+
+            const user = users[currentUser];
+            if (user.friends.find(f => f.username === friendUsername)) {
+                showMessage('errorMsg', 'Friend already added');
+                return;
+            }
+
+            user.friends.push({
+                username: friendUsername,
+                wallet: friendWallet || users[friendUsername].wallet
+            });
+
+            localStorage.setItem('sakeUsers', JSON.stringify(users));
+            document.getElementById('friendUsername').value = '';
+            document.getElementById('friendWallet').value = '';
+            showMessage('successMsg', 'Friend added successfully!');
+            loadFriends();
+            loadDashboard();
+            updateRecipientList();
+        }
+
+        function loadFriends() {
+            const friendList = document.getElementById('friendList');
+            const friends = users[currentUser].friends;
+
+            if (friends.length === 0) {
+                friendList.innerHTML = '<p style="opacity:0.7;">No friends added yet. Start adding friends to send them drinks!</p>';
+                return;
+            }
+
+            friendList.innerHTML = friends.map(friend => `
+                <div class="friend-item">
+                    <div>
+                        <strong>${friend.username}</strong><br>
+                        <small style="opacity:0.7;">${friend.wallet || 'No wallet linked'}</small>
+                    </div>
+                    <button class="send-drink-btn" onclick="quickSend('${friend.username}')">🍶 Send Drink</button>
+                </div>
+            `).join('');
+        }
+
+        function createGroup() {
+            const groupName = document.getElementById('groupName').value.trim();
+            
+            if (!groupName) {
+                alert('Please enter a group name');
+                return;
+            }
+
+            users[currentUser].groups.push({
+                name: groupName,
+                members: [],
+                created: new Date().toISOString()
+            });
+
+            localStorage.setItem('sakeUsers', JSON.stringify(users));
+            document.getElementById('groupName').value = '';
+            showMessage('groupSuccessMsg', 'Group created successfully!');
+            loadGroups();
+        }
+
+        function loadGroups() {
+            const groupList = document.getElementById('groupList');
+            const groups = users[currentUser].groups;
+
+            if (groups.length === 0) {
+                groupList.innerHTML = '<p style="opacity:0.7;">No groups created yet. Create a group to send drinks to multiple friends!</p>';
+                return;
+            }
+
+            groupList.innerHTML = groups.map((group, index) => `
+                <div class="group-item">
+                    <div>
+                        <strong>${group.name}</strong><br>
+                        <small style="opacity:0.7;">${group.members.length} members</small>
+                    </div>
+                    <button class="send-drink-btn">Manage</button>
+                </div>
+            `).join('');
+        }
+
+        function selectAmount(amount) {
+            selectedAmount = amount;
+            document.getElementById('customAmount').value = '';
+            
+            const buttons = document.querySelectorAll('.amount-btn');
+            buttons.forEach(btn => btn.classList.remove('selected'));
+            event.target.classList.add('selected');
+        }
+
+        function updateRecipientList() {
+            const select = document.getElementById('recipient');
+            const friends = users[currentUser].friends;
+            
+            select.innerHTML = '<option value="">Select a friend...</option>' + 
+                friends.map(f => `<option value="${f.username}">${f.username}</option>`).join('');
+        }
+
+        function sendDrink() {
+            const recipient = document.getElementById('recipient').value;
+            const customAmount = parseFloat(document.getElementById('customAmount').value) || selectedAmount;
+            const message = document.getElementById('drinkMessage').value;
+
+            if (!recipient) {
+                showMessage('sendErrorMsg', 'Please select a recipient');
+                return;
+            }
+
+            if (!customAmount || customAmount <= 0) {
+                showMessage('sendErrorMsg', 'Please select or enter an amount');
+                return;
+            }
+
+            if (users[currentUser].balance < customAmount) {
+                showMessage('sendErrorMsg', 'Insufficient balance');
+                return;
+            }
+
+            users[currentUser].balance -= customAmount;
+            users[currentUser].totalSent += customAmount;
+            users[recipient].balance += customAmount;
+            users[recipient].totalReceived += customAmount;
+
+            const transaction = {
+                from: currentUser,
+                to: recipient,
+                amount: customAmount,
+                message: message,
+                timestamp: new Date().toISOString(),
+                type: 'sent'
+            };
+
+            users[currentUser].transactions.push(transaction);
+            users[recipient].transactions.push({...transaction, type: 'received'});
+
+            localStorage.setItem('sakeUsers', JSON.stringify(users));
+            
+            document.getElementById('recipient').value = '';
+            document.getElementById('customAmount').value = '';
+            document.getElementById('drinkMessage').value = '';
+            selectedAmount = 0;
+            document.querySelectorAll('.amount-btn').forEach(btn => btn.classList.remove('selected'));
+            
+            showMessage('sendSuccessMsg', `Successfully sent ${customAmount} SAKE to ${recipient}! 🍶`);
+            loadDashboard();
+            loadTransactions();
+        }
+
+        function quickSend(username) {
+            showSection('send');
+            document.getElementById('recipient').value = username;
+        }
+
+        function loadTransactions() {
+            const transactionList = document.getElementById('transactionList');
+            const transactions = users[currentUser].transactions.sort((a, b) => 
+                new Date(b.timestamp) - new Date(a.timestamp)
+            );
+
+            if (transactions.length === 0) {
+                transactionList.innerHTML = '<p style="opacity:0.7;">No transactions yet. Start sending drinks to your friends!</p>';
+                return;
+            }
+
+            transactionList.innerHTML = transactions.map(tx => {
+                const date = new Date(tx.timestamp).toLocaleString();
+                const isSent = tx.type === 'sent';
+                return `
+                    <div class="transaction-item">
+                        <div>
+                            <strong>${isSent ? '🍶 Sent to' : '🎁 Received from'} ${isSent ? tx.to : tx.from}</strong><br>
+                            <small style="opacity:0.7;">${date}</small><br>
+                            ${tx.message ? `<em style="opacity:0.8;">"${tx.message}"</em>` : ''}
+                        </div>
+                        <div style="text-align:right;">
+                            <strong style="color: ${isSent ? '#ff6b6b' : '#51cf66'};">
+                                ${isSent ? '-' : '+'}${tx.amount} SAKE
+                            </strong>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function showMessage(elementId, message) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.style.display = 'block';
+            setTimeout(() => {
+                element.style.display = 'none';
+            }, 3000);
+        }
+
+        updateWalletStatus();
+    </script>
+</body>
+</html>
